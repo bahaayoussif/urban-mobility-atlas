@@ -1,9 +1,10 @@
 // Leaflet map that draws circle markers. points: [{ lat, lon, radius, color, label }]
+// fit: zoom to the points whenever they change; turn it off to keep the given center and zoom.
 import React, { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-export default function MapView({ points, center = [20, 0], zoom = 2 }) {
+export default function MapView({ points, center = [20, 0], zoom = 2, fit = true }) {
   const el = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
@@ -29,7 +30,7 @@ export default function MapView({ points, center = [20, 0], zoom = 2 }) {
       m.addTo(layer.current)
       latlngs.push([p.lat, p.lon])
     })
-    if (latlngs.length) map.current.fitBounds(latlngs, { padding: [30, 30], maxZoom: 14 })
+    if (fit && latlngs.length) map.current.fitBounds(latlngs, { padding: [30, 30], maxZoom: 14 })
   }, [points])
 
   return <div className="map" ref={el} />

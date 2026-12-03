@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Downloaded TLC files and what is built from them
+backend/data/*.parquet
+backend/data/taxi_zones*
+backend/data/zones.csv
+backend/data/aggregates/

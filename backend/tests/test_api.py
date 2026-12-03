@@ -1,10 +1,17 @@
+import os
+from pathlib import Path
+
 import pandas as pd
 from fastapi.testclient import TestClient
 
-from app import mobility
-from app.main import app
+for name in ("AGGREGATES_DIR", "TRIPS_FILE", "ZONES_FILE"):  # these tests always run on the bundled sample
+    os.environ.pop(name, None)
+
+from app import mobility  # noqa: E402
+from app.main import app  # noqa: E402
 
 client = TestClient(app)
+DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 def test_load_accepts_tlc_column_name_and_drops_bad_rows(tmp_path):
@@ -32,3 +39,18 @@ def test_zone_filter_by_hour_reduces_counts():
 def test_airport_flows_only_involve_airports():
     flows = client.get("/api/flows", params={"airport_only": True, "top": 5}).json()["flows"]
     assert flows and all("Airport" in f["origin"] or "Airport" in f["destination"] for f in flows)
+
+
+def test_aggregates_survive_a_round_trip_to_disk(tmp_path):
+    agg = mobility.aggregate(mobility.load_trips(DATA / "sample_trips.csv"))
+    zones = mobility.load_zones(DATA / "sample_zones.csv")
+    mobility.save_aggregates(agg, tmp_path)
+    loaded = mobility.load_aggregates(tmp_path)
+    assert mobility.summary(loaded) == mobility.summary(agg) and mobility.hourly(loaded) == mobility.hourly(agg)
+    assert mobility.zone_activity(loaded, zones, hour=8) == mobility.zone_activity(agg, zones, hour=8)
+    assert mobility.flows(loaded, zones) == mobility.flows(agg, zones)
+
+
+def test_keep_main_month_drops_stray_dates():
+    trips = pd.DataFrame({"pickup_datetime": pd.to_datetime(["2024-01-03", "2024-01-09", "2009-01-01", "2024-02-01"])})
+    assert mobility.keep_main_month(trips).pickup_datetime.dt.day.tolist() == [3, 9]

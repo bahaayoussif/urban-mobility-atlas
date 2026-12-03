@@ -21,7 +21,7 @@ export default function App() {
 
   const max = Math.max(...zones.map((z) => z.pickups), 1)
   const points = zones.map((z) => ({
-    lat: z.lat, lon: z.lon, radius: 4 + 22 * Math.sqrt(z.pickups / max),
+    lat: z.lat, lon: z.lon, radius: 3 + 13 * Math.sqrt(z.pickups / max),
     label: `${z.zone}: ${z.pickups.toLocaleString()} pickups, ${z.dropoffs.toLocaleString()} drop-offs`,
   }))
 
@@ -44,7 +44,7 @@ export default function App() {
           <option value="">All day</option>
           {[...Array(24).keys()].map((h) => <option key={h} value={h}>{h}:00</option>)}
         </select></label>
-        <MapView points={points} center={[40.75, -73.97]} zoom={11} />
+        <MapView points={points} center={[40.73, -73.94]} zoom={11} fit={false} />
       </div>
       <div className="grid">
         <div className="card"><h2>Average trips per hour</h2>

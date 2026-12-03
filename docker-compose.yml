@@ -3,6 +3,10 @@
 services:
   backend:
     build: ./backend
+    # Leave these unset for the bundled sample; set them to serve pre-aggregated real data (see README).
+    environment:
+      AGGREGATES_DIR: ${AGGREGATES_DIR:-}
+      ZONES_FILE: ${ZONES_FILE:-}
     ports:
       - "8000:8000"
 

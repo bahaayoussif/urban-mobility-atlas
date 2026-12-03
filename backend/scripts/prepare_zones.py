@@ -6,11 +6,10 @@ taxi_zones.zip, unzip the shapefile, then:
 
     pip install geopandas
     python scripts/prepare_zones.py --shapefile /path/to/taxi_zones.shp
-    TRIPS_FILE=/path/to/yellow_tripdata_2024-01.parquet ZONES_FILE=data/zones.csv \
-        uvicorn app.main:app --reload
 
-This script was written against the published file layout but has not been run
-against a live download, so check the column names if it complains.
+Then pre-aggregate the trips with scripts/aggregate_trips.py. Run against the
+shapefile published in 2024 (263 zones); check the column names if a later
+layout complains.
 """
 import argparse
 from pathlib import Path

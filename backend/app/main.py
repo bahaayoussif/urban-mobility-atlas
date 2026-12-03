@@ -11,8 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import mobility, sample
 
 DATA = Path(__file__).resolve().parents[1] / "data"
-TRIPS = Path(os.getenv("TRIPS_FILE", DATA / "sample_trips.csv"))
-ZONES = Path(os.getenv("ZONES_FILE", DATA / "sample_zones.csv"))
+TRIPS = Path(os.getenv("TRIPS_FILE") or DATA / "sample_trips.csv")
+ZONES = Path(os.getenv("ZONES_FILE") or DATA / "sample_zones.csv")
+AGGREGATES = os.getenv("AGGREGATES_DIR")  # folder written by scripts/aggregate_trips.py; replaces TRIPS_FILE
+IS_SAMPLE = not AGGREGATES and TRIPS.name == "sample_trips.csv"
 
 app = FastAPI(title="Urban Mobility Atlas")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -20,15 +22,16 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 @lru_cache
 def tables():
-    if not TRIPS.exists() and TRIPS.name == "sample_trips.csv":
+    if AGGREGATES:
+        return mobility.load_aggregates(Path(AGGREGATES)), mobility.load_zones(ZONES)
+    if not TRIPS.exists() and IS_SAMPLE:
         sample.make_sample(DATA)
-    return mobility.load_trips(TRIPS), mobility.load_zones(ZONES)
+    return mobility.aggregate(mobility.load_trips(TRIPS)), mobility.load_zones(ZONES)
 
 
 @app.get("/api/summary")
 def summary():
-    trips, _ = tables()
-    return {**mobility.summary(trips), "is_sample": TRIPS.name == "sample_trips.csv"}
+    return {**mobility.summary(tables()[0]), "is_sample": IS_SAMPLE}
 
 
 @app.get("/api/hourly")
