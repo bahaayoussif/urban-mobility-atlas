@@ -20,7 +20,7 @@ def load_trips(path: Path) -> pd.DataFrame:
     df = df[[pickup, *TRIP_COLUMNS]].rename(columns={pickup: "pickup_datetime"})
     df["pickup_datetime"] = pd.to_datetime(df["pickup_datetime"])
     df["hour"] = df.pickup_datetime.dt.hour
-    df["weekend"] = df.pickup_datetime.dt.dayofweek >= 5
+    df["weekend"] = df.pickup_datetime.dt.day_of_week >= 5
     return df[(df.trip_distance > 0) & (df.fare_amount > 0)].reset_index(drop=True)
 
 
